@@ -2,7 +2,9 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function me() { return request.auth.uid; }
-    function google() { return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com'; }
+    // only logins made by our Discord helper, which checks you're in the server first
+    function member() { return request.auth != null && request.auth.token.firebase.sign_in_provider == 'custom' && request.auth.uid.matches('^d[0-9]{5,25}$')
+      && request.auth.token.dn is string && request.auth.token.un is string; }
     function friends() { return ['alex','vincent','koji','spaniard','gabe','john','josh','isaiah','jasmine','evan','biggie','kenneth','grimmjow','papi','robin','chris','sevenft','nick','pbfan','ilove','matthias']; }
     // A day runs 9 PM to 9 PM Pacific. Days are counted from 1970. Extra hour so a round that crosses 9 PM still counts.
     function hour() { return request.time.toMillis() / 3600000; }
@@ -16,32 +18,19 @@ service cloud.firestore {
     function picks(d) { return /databases/$(database)/documents/days/$(d)/picks/$(me()); }
     function player(u) { return /databases/$(database)/documents/players/$(u); }
 
-    // your name: one per Google account, nobody can share one, changes once every 30 days
+    // your Discord name, straight from the login so nobody can fake one
     match /players/{uid} {
       function n() { return request.resource.data; }
-      function named() { return google() && uid == me() && n().keys().hasOnly(['who', 'name', 'av', 'at']) && n().at == request.time
-        && n().name is string && n().name.matches('^[A-Za-z0-9_.-][A-Za-z0-9 _.-]{0,16}[A-Za-z0-9_.-]$') && !n().name.matches('.*  .*') && n().who == 'x-' + n().name.lower()
-        && n().av in friends() && getAfter(/databases/$(database)/documents/claims/$(n().who)).data.uid == me(); }
-      allow read: if true;
-      allow create: if named();
-      allow update: if (named() && (!('at' in resource.data) || request.time > resource.data.at + duration.value(30, 'd')))
-        && (n().who == resource.data.who || !existsAfter(/databases/$(database)/documents/claims/$(resource.data.who)))
-        || (google() && uid == me() && 'at' in resource.data && n().diff(resource.data).affectedKeys().hasOnly(['av']) && n().av in friends());
-    }
-    match /claims/{who} {
-      allow read: if true;
-      allow create: if google() && who.matches('^x-[a-z0-9 _.-]{2,18}$')
-        && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == me()
-        && getAfter(player(me())).data.who == who;
-      allow delete: if google() && resource.data.uid == me() && getAfter(player(me())).data.who != who;
+      allow read: if member();
+      allow create, update: if member() && uid == me() && n().keys().hasOnly(['name', 'un', 'av']) && n().keys().hasAll(['name', 'un', 'av'])
+        && n().name == request.auth.token.dn && n().un == request.auth.token.un && n().av in friends();
     }
 
     // one score per person per day, can't be changed after
     match /days/{d}/board/{uid} {
-      allow read: if true;
-      allow create: if google() && uid == me() && openDay(d) && exists(player(me()))
-        && request.resource.data.keys().hasOnly(['who', 'y', 't', 'at'])
-        && request.resource.data.who == get(player(me())).data.who
+      allow read: if member();
+      allow create: if member() && uid == me() && openDay(d) && exists(player(me()))
+        && request.resource.data.keys().hasOnly(['y', 't', 'at'])
         && request.resource.data.at == request.time
         && request.resource.data.t is list && request.resource.data.t.size() == 7
         && tier(request.resource.data.t, 0) && tier(request.resource.data.t, 1) && tier(request.resource.data.t, 2)
@@ -52,8 +41,8 @@ service cloud.firestore {
     }
     // what they answered: hidden until you have played that day
     match /days/{d}/picks/{uid} {
-      allow read: if pastDay(d) || (request.auth != null && exists(picks(d)));
-      allow create: if google() && uid == me() && openDay(d) && existsAfter(board(d))
+      allow read: if member() && (pastDay(d) || exists(picks(d)));
+      allow create: if member() && uid == me() && openDay(d) && existsAfter(board(d))
         && request.resource.data.keys().hasOnly(['a', 'p'])
         && request.resource.data.a is list && request.resource.data.a.size() == 7
         && request.resource.data.p is list && request.resource.data.p.size() == 7
@@ -67,9 +56,9 @@ service cloud.firestore {
       function now() { return request.resource.data; }
       function b() { return getAfter(board(string(now().day))).data; }
       function stars() { return star(b().t, 0) + star(b().t, 1) + star(b().t, 2) + star(b().t, 3) + star(b().t, 4) + star(b().t, 5) + star(b().t, 6); }
-      function base() { return google() && uid == me() && now().keys().hasOnly(['who', 'total', 'days', 'best', 'stars', 'streak', 'day'])
-        && now().day is int && !exists(board(string(now().day))) && now().who == b().who; }
-      allow read: if true;
+      function base() { return member() && uid == me() && now().keys().hasOnly(['total', 'days', 'best', 'stars', 'streak', 'day'])
+        && now().day is int && !exists(board(string(now().day))); }
+      allow read: if member();
       allow create: if base() && now().total == b().y && now().days == 1 && now().best == b().y && now().stars == stars() && now().streak == 1;
       allow update: if base() && now().day > resource.data.day
         && now().total == resource.data.total + b().y && now().days == resource.data.days + 1

@@ -6,7 +6,7 @@ A new set of 7 drops every night at 9 PM Pacific.
 
 **Play it:** https://pandafilmshd.github.io/im-gonna-be-a-star/
 
-You can play without signing in. Sign in with Google to put your score on the leaderboard. You pick a name, nobody else can take it, and you can change it once every 30 days. One try a day. Tap any prompt afterward to scroll and search every answer.
+You can play without an account. Connect your Discord to put your score on the leaderboard. Only people in the server can join it or see it. One try a day. Tap any prompt afterward to scroll and search every answer.
 
 The game is all in `index.html`. Scores live in Firebase, with the rules in `firestore.rules`.
 
