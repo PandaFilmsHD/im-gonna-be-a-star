@@ -4,7 +4,8 @@ service cloud.firestore {
     function me() { return request.auth.uid; }
     // only logins made by our Discord helper, which checks you're in the server first
     function member() { return request.auth != null && request.auth.token.firebase.sign_in_provider == 'custom' && request.auth.uid.matches('^d[0-9]{5,25}$')
-      && request.auth.token.dn is string && request.auth.token.un is string; }
+      && request.auth.token.dn is string && request.auth.token.un is string
+      && request.auth.token.auth_time > request.time.toMillis() / 1000 - 2592000; } // reconnect every 30 days, so people who left the server lose access
     function friends() { return ['alex','vincent','koji','spaniard','gabe','john','josh','isaiah','jasmine','evan','biggie','kenneth','grimmjow','papi','robin','chris','sevenft','nick','pbfan','ilove','matthias']; }
     // A day runs 9 PM to 9 PM Pacific. Days are counted from 1970. Extra hour so a round that crosses 9 PM still counts.
     function hour() { return request.time.toMillis() / 3600000; }
