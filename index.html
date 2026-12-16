@@ -2,11 +2,23 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NZID0hTmpbRzswnUlZ0Zrimpbku1rTeESc7eHhTovko=' https://www.gstatic.com/firebasejs/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-e3xJJBAW1Sd07q/KLOyO7YVpwrVKn5JLHgyZNTI1Mlc=' https://www.gstatic.com/firebasejs/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>I'm Gonna Be a Star</title>
 <meta name="claude:search" content="A rare-answer trivia game in the style of Krillion about a friend group's Discord server. Players get 7 prompts and 25 seconds each, and answers that came up less often in the real chat climb higher, from a castle courtyard at dusk up to the stars. Has a daily climb, free play, character select, and real chat messages shown as receipts.">
 <meta name="robots" content="noindex">
+<meta name="description" content="A Krillion-style trivia game about our Discord server. 7 new prompts every night at 9 PM Pacific. Say what nobody else would.">
+<meta name="theme-color" content="#e8623d">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trivia">
+<meta property="og:title" content="I'm Gonna Be a Star">
+<meta property="og:description" content="A Krillion-style trivia game about our Discord server. 7 new prompts every night at 9 PM Pacific. Say what nobody else would.">
+<meta property="og:url" content="https://im-gonna-be-a-star.pages.dev/">
+<meta property="og:image" content="https://im-gonna-be-a-star.pages.dev/banner.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The whole server lined up in front of the castle">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -547,7 +559,7 @@ function show(P,A,t){$('res').querySelector('.sheet').style.setProperty('--c',t.
  $('next').textContent=G.i==6?'See how far you got':'Next prompt';ov('res');$('res').scrollTop=0;later(()=>$('next').focus({preventScroll:true}),350)}
 $('next').onclick=()=>{if(!G||!$('res').classList.contains('on'))return;ov(null);G.i++;if(G.i<7)later(ask,250);else fin()};
 const title=y=>y>=700?'Actually a star':y>=600?'Diamond. Literally none of these kids are Diamond':y>=500?'Emerald. Only Koji gets it':y>=400?'Plat. Certified yapper':y>=300?'Gold. You read most of the messages':y>=200?'Silver. Mostly lurking':y>=100?'Bronze. Who invited you':'Iron. Are you in Friend Group B?';
-function fin(){const y=G.lp,t=title(y),txt=`I'm Gonna Be a Star ${G.daily?'#'+G.no:'(free play)'}\n${G.log.map(l=>l.T.e).join('')}\n${m(y)} / 7,000 m\npandafilmshd.github.io/im-gonna-be-a-star`;const R={y,t,txt,log:G.log.map(l=>[l.q,l.A?l.A.n:'No answer',l.T.y,l.T.c,l.id,T.indexOf(l.T)])};if(G.daily){Object.assign(R,{daily:1,key:G.key,uid:G.uid,rank:G.rank});store('d2-'+G.key,R)}endScr(R);if(R.rank)save(R)}
+function fin(){const y=G.lp,t=title(y),txt=`I'm Gonna Be a Star ${G.daily?'#'+G.no:'(free play)'}\n${G.log.map(l=>l.T.e).join('')}\n${m(y)} / 7,000 m\nim-gonna-be-a-star.pages.dev`;const R={y,t,txt,log:G.log.map(l=>[l.q,l.A?l.A.n:'No answer',l.T.y,l.T.c,l.id,T.indexOf(l.T)])};if(G.daily){Object.assign(R,{daily:1,key:G.key,uid:G.uid,rank:G.rank});store('d2-'+G.key,R)}endScr(R);if(R.rank)save(R)}
 function endScr(R){$('er').textContent=R.t;$('es').textContent=R.txt;$('copy').textContent='Copy for Discord';$('e7').innerHTML=R.log.map(l=>`<i style="--c:${l[3]}"></i>`).join('');LASTR=R;$('ec').innerHTML=R.log.map((l,i)=>`<div class="tap" role="button" tabindex="0" data-i="${i}"><small>${esc(l[0])}</small><b>${esc(l[1])}</b><b style="color:${l[3]}">+${m(l[2])}</b></div>`).join('');G=G||{};G.txt=R.txt;svline(R);ov('end');$('end').scrollTop=0;tally(R)}
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(G.txt);$('copy').textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents($('es'));getSelection().removeAllRanges();getSelection().addRange(r);$('copy').textContent="Couldn't copy. It's selected, hit Ctrl+C"}};
 function home(){run++;stop();clean();wipe();for(const id of['ask','bar'])$(id).classList.remove('on');G=null;$('hud').classList.remove('on');$('me').style.opacity=0;const d=mine();$('daily').textContent=d?'See today\'s climb':'Daily climb';$('dn').textContent=d?`Daily #${dn()}: you got ${m(d.y)}.`:`Daily #${dn()} is up.`;tick();ov('home');pan(0,600)}
@@ -583,7 +595,9 @@ $('bl').onclick=e=>{const b=e.target.closest('.row');if(b){const P=byId(b.datase
 
 /* ---------- accounts + leaderboard (Firebase) ---------- */
 const FB={apiKey:'AIzaSyCy-Y7lpWl5MZQnzLOBJBOgOKyEQbGl3nA',authDomain:'im-gonna-be-a-star-4ada4.firebaseapp.com',projectId:'im-gonna-be-a-star-4ada4',storageBucket:'im-gonna-be-a-star-4ada4.firebasestorage.app',messagingSenderId:'654768298763',appId:'1:654768298763:web:4a17724ed25042bc3e200e'};
-const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),ONLINE=LOCAL||/\.github\.io$/.test(location.hostname);
+// old address: send people to the new one
+if(/\.github\.io$/.test(location.hostname))location.replace('https://im-gonna-be-a-star.pages.dev/'+location.hash);
+const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),ONLINE=LOCAL||location.hostname=='im-gonna-be-a-star.pages.dev';
 // coming back from Discord: take the login out of the address bar right away, and only use it if this browser asked for it
 const BACK=(()=>{const h=new URLSearchParams(location.hash.slice(1)),o={};if(!h.get('t')&&!h.get('e'))return o;history.replaceState(null,'',location.pathname+location.search);const w=store('dn');store('dn',null);if(w&&w.n&&h.get('n')==w.n&&Date.now()-w.at<9e5){o.t=h.get('t');o.e=h.get('e')||'';o.ok=o.t?1:0}else o.e='retry';return o})();
 let N=null,U=null,ME=null,MY=null,known=!ONLINE,DAYS={},loading=null;
@@ -611,7 +625,7 @@ async function goDaily(){const d=mine();if(d){G=null;endScr(d);return}
 $('gs').onclick=signIn;$('gnos').onclick=()=>down('gate');
 // already climbed today on another device
 async function remote(){const n=num(day()),b=await N.getDoc(N.doc(N.db,'days',''+n,'board',U.uid));if(!b.exists())return null;const p=(await N.getDoc(N.doc(N.db,'days',''+n,'picks',U.uid))).data(),t=b.data().t,y=b.data().y;
- const R={y,t:title(y),txt:`I'm Gonna Be a Star #${dn()}\n${t.map(i=>T[i].e).join('')}\n${m(y)} / 7,000 m\npandafilmshd.github.io/im-gonna-be-a-star`,log:p.p.map((id,i)=>[(byId(id)||{q:id}).q,p.a[i]||'No answer',T[t[i]].y,T[t[i]].c,id,t[i]]),daily:1,key:day(),uid:U.uid,rank:true,saved:true};store('d2-'+day(),R);return R}
+ const R={y,t:title(y),txt:`I'm Gonna Be a Star #${dn()}\n${t.map(i=>T[i].e).join('')}\n${m(y)} / 7,000 m\nim-gonna-be-a-star.pages.dev`,log:p.p.map((id,i)=>[(byId(id)||{q:id}).q,p.a[i]||'No answer',T[t[i]].y,T[t[i]].c,id,t[i]]),daily:1,key:day(),uid:U.uid,rank:true,saved:true};store('d2-'+day(),R);return R}
 // the character you climb as shows next to your name
 let PL=null;async function people(){if(PL&&Date.now()-PL.at<6e4)return PL.m;const p={};(await N.getDocs(N.collection(N.db,'players'))).forEach(d=>p[d.id]=d.data());PL={at:Date.now(),m:p};return p}
 let meSaved=null;async function syncMe(){if(!N||!ME)return;const d=N.doc(N.db,'players',U.uid),w={name:MY.name,un:MY.un,av:me},p=await N.getDoc(d),o=p.exists()?p.data():{};if(o.name!=w.name||o.un!=w.un||o.av!=w.av){await N.setDoc(d,w);PL=null}}
@@ -628,7 +642,7 @@ $('lbb').onclick=$('elb').onclick=openBoard;
 const picksHtml=(r)=>r.picks?r.picks.p.map((id,i)=>{const P=byId(id),t=T[r.t[i]];return`<button class="row pk" data-q="${esc(id)}" data-y="${esc(r.picks.a[i])}">${star(t.c)}<b><small>${esc(P?P.q:id)}</small><br>${esc(r.picks.a[i]||'No answer')}</b><span class="pt2" style="color:${t.c}">+${m(t.y)}</span></button>`}).join(''):`<div class="sub" style="padding:8px 0">Finish today's climb to see what they said.</div>`;
 async function drawBoard(){const k=++BR,B=$('bb');$('bt').innerHTML=[['day','By day'],['all','All time']].map(([i,n])=>`<button data-v="${i}" aria-pressed="${BV==i}">${n}</button>`).join('');$('bd').style.display=BV=='day'?'':'none';$('bs').style.display=BV=='all'?'':'none';
  $('bn').textContent=BD==dn()?`Today, #${BD}`:`Day #${BD}, ${new Date((ONE+BD-1)*864e5).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'})}`;$('bp').disabled=BD<2;$('bx').disabled=BD>=dn();$('bs').innerHTML=Object.entries(SORT).map(([i,[n]])=>`<button data-s="${i}" aria-pressed="${BS==i}">${n}</button>`).join('');
- if(!ONLINE){B.innerHTML='<div class="empty">The leaderboard only works on the real site: pandafilmshd.github.io/im-gonna-be-a-star</div>';return}
+ if(!ONLINE){B.innerHTML='<div class="empty">The leaderboard only works on the real site: im-gonna-be-a-star.pages.dev</div>';return}
  if(!B.children.length||B.dataset.k!=BV+BD)B.innerHTML='<div class="empty">Loading...</div>';B.dataset.k=BV+BD;
  try{if(!known)await loading;if(!N)throw 0;if(!ME){B.innerHTML='<div class="empty">Only people in the server can see the leaderboard.<br><br><button class="btn" id="bc">Connect Discord</button></div>';$('bc').onclick=signIn;return}let h='';if(BV=='day'){const D=await loadDay(BD);if(k!=BR)return;h=D.rows.map((r,i)=>person(r,D.rows.findIndex(x=>x.y==r.y)+1,m(r.y),r.t.map(t=>star(T[t].c).replace('dot"','dot" data-d')).join(''),picksHtml(r))).join('')||`<div class="empty">${BD==dn()?'Nobody has climbed yet today. Go first.':'Nobody played that day.'}</div>`}
   else{await people();if(!STATS||Date.now()-STATS.at>6e4){const a=[];(await N.getDocs(N.collection(N.db,'stats'))).forEach(d=>a.push({uid:d.id,...d.data()}));STATS={at:Date.now(),a}}if(k!=BR)return;const f=SORT[BS][1],L=[...STATS.a].sort((a,b)=>f(b)-f(a)||b.total-a.total),v=s=>({total:m(s.total),avg:m(Math.round(s.total/s.days)),best:m(s.best),stars:s.stars,streak:live(s)+(live(s)==1?' day':' days'),days:s.days})[BS];

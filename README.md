@@ -4,7 +4,7 @@ A Krillion-style trivia game about our Discord server. You get 7 prompts and 25 
 
 A new set of 7 drops every night at 9 PM Pacific.
 
-**Play it:** https://pandafilmshd.github.io/im-gonna-be-a-star/
+**Play it:** https://im-gonna-be-a-star.pages.dev/
 
 You can play without an account. Connect your Discord to put your score on the leaderboard. Only people in the server can join it or see it. One try a day. Tap any prompt afterward to scroll and search every answer.
 
