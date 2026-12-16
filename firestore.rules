@@ -1,0 +1,81 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function me() { return request.auth.uid; }
+    function google() { return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com'; }
+    function friends() { return ['alex','vincent','koji','spaniard','gabe','john','josh','isaiah','jasmine','evan','biggie','kenneth','grimmjow','papi','robin','chris','sevenft','nick','pbfan','ilove','matthias']; }
+    // A day runs 9 PM to 9 PM Pacific. Days are counted from 1970. Extra hour so a round that crosses 9 PM still counts.
+    function hour() { return request.time.toMillis() / 3600000; }
+    function openDay(d) { return d == string((hour() - 4) / 24) || d == string((hour() - 5) / 24) || d == string((hour() - 6) / 24); }
+    function pastDay(d) { return int(d) < (hour() - 5) / 24; }
+    function pts(i) { return [0, 10, 15, 30, 60, 85, 100][i]; }
+    function tier(t, i) { return t[i] is int && t[i] >= 0 && t[i] <= 6; }
+    function star(t, i) { return t[i] == 6 ? 1 : 0; }
+    function str(a, i) { return a[i] is string && a[i].size() <= 80; }
+    function board(d) { return /databases/$(database)/documents/days/$(d)/board/$(me()); }
+    function picks(d) { return /databases/$(database)/documents/days/$(d)/picks/$(me()); }
+    function player(u) { return /databases/$(database)/documents/players/$(u); }
+
+    // your name: one per Google account, nobody can share one, changes once every 30 days
+    match /players/{uid} {
+      function n() { return request.resource.data; }
+      function named() { return google() && uid == me() && n().keys().hasOnly(['who', 'name', 'av', 'at']) && n().at == request.time
+        && n().name is string && n().name.matches('^[A-Za-z0-9_.-][A-Za-z0-9 _.-]{0,16}[A-Za-z0-9_.-]$') && !n().name.matches('.*  .*') && n().who == 'x-' + n().name.lower()
+        && n().av in friends() && getAfter(/databases/$(database)/documents/claims/$(n().who)).data.uid == me(); }
+      allow read: if true;
+      allow create: if named();
+      allow update: if (named() && (!('at' in resource.data) || request.time > resource.data.at + duration.value(30, 'd')))
+        && (n().who == resource.data.who || !existsAfter(/databases/$(database)/documents/claims/$(resource.data.who)))
+        || (google() && uid == me() && 'at' in resource.data && n().diff(resource.data).affectedKeys().hasOnly(['av']) && n().av in friends());
+    }
+    match /claims/{who} {
+      allow read: if true;
+      allow create: if google() && who.matches('^x-[a-z0-9 _.-]{2,18}$')
+        && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == me()
+        && getAfter(player(me())).data.who == who;
+      allow delete: if google() && resource.data.uid == me() && getAfter(player(me())).data.who != who;
+    }
+
+    // one score per person per day, can't be changed after
+    match /days/{d}/board/{uid} {
+      allow read: if true;
+      allow create: if google() && uid == me() && openDay(d) && exists(player(me()))
+        && request.resource.data.keys().hasOnly(['who', 'y', 't', 'at'])
+        && request.resource.data.who == get(player(me())).data.who
+        && request.resource.data.at == request.time
+        && request.resource.data.t is list && request.resource.data.t.size() == 7
+        && tier(request.resource.data.t, 0) && tier(request.resource.data.t, 1) && tier(request.resource.data.t, 2)
+        && tier(request.resource.data.t, 3) && tier(request.resource.data.t, 4) && tier(request.resource.data.t, 5) && tier(request.resource.data.t, 6)
+        && request.resource.data.y == pts(request.resource.data.t[0]) + pts(request.resource.data.t[1]) + pts(request.resource.data.t[2])
+          + pts(request.resource.data.t[3]) + pts(request.resource.data.t[4]) + pts(request.resource.data.t[5]) + pts(request.resource.data.t[6])
+        && existsAfter(picks(d)) && getAfter(/databases/$(database)/documents/stats/$(me())).data.day == int(d);
+    }
+    // what they answered: hidden until you have played that day
+    match /days/{d}/picks/{uid} {
+      allow read: if pastDay(d) || (request.auth != null && exists(picks(d)));
+      allow create: if google() && uid == me() && openDay(d) && existsAfter(board(d))
+        && request.resource.data.keys().hasOnly(['a', 'p'])
+        && request.resource.data.a is list && request.resource.data.a.size() == 7
+        && request.resource.data.p is list && request.resource.data.p.size() == 7
+        && str(request.resource.data.a, 0) && str(request.resource.data.a, 1) && str(request.resource.data.a, 2) && str(request.resource.data.a, 3)
+        && str(request.resource.data.a, 4) && str(request.resource.data.a, 5) && str(request.resource.data.a, 6)
+        && str(request.resource.data.p, 0) && str(request.resource.data.p, 1) && str(request.resource.data.p, 2) && str(request.resource.data.p, 3)
+        && str(request.resource.data.p, 4) && str(request.resource.data.p, 5) && str(request.resource.data.p, 6);
+    }
+    // all time totals: can only move by exactly the score saved in the same write
+    match /stats/{uid} {
+      function now() { return request.resource.data; }
+      function b() { return getAfter(board(string(now().day))).data; }
+      function stars() { return star(b().t, 0) + star(b().t, 1) + star(b().t, 2) + star(b().t, 3) + star(b().t, 4) + star(b().t, 5) + star(b().t, 6); }
+      function base() { return google() && uid == me() && now().keys().hasOnly(['who', 'total', 'days', 'best', 'stars', 'streak', 'day'])
+        && now().day is int && !exists(board(string(now().day))) && now().who == b().who; }
+      allow read: if true;
+      allow create: if base() && now().total == b().y && now().days == 1 && now().best == b().y && now().stars == stars() && now().streak == 1;
+      allow update: if base() && now().day > resource.data.day
+        && now().total == resource.data.total + b().y && now().days == resource.data.days + 1
+        && now().best == (b().y > resource.data.best ? b().y : resource.data.best)
+        && now().stars == resource.data.stars + stars()
+        && now().streak == (now().day == resource.data.day + 1 ? resource.data.streak + 1 : 1);
+    }
+  }
+}
