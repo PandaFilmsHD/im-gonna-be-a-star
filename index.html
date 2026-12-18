@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pMHrzAsEjdTrqAeVQWPd3Bd6Z+W+EuOPDFzOWzQFoRw=' https://www.gstatic.com/firebasejs/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nQpaOIObgOnAP4cF6xUwQSTRiDn+vFFufaNjIGWDWrY=' https://www.gstatic.com/firebasejs/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>I'm Gonna Be a Star</title>
 <meta name="claude:search" content="A rare-answer trivia game in the style of Krillion about a friend group's Discord server. Players get 7 prompts and 25 seconds each, and answers that came up less often in the real chat climb higher, from a castle courtyard at dusk up to the stars. Has a daily climb, free play, character select, and real chat messages shown as receipts.">
@@ -37,7 +37,7 @@ button{cursor:pointer}
 .btn.b{background:#3a1826;color:var(--ink);box-shadow:0 5px 0 #1d0a12}
 .btn.b:active{box-shadow:0 1px 0 #1d0a12}
 @media (hover:hover){.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(4px) scale(.97)}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-property:opacity,visibility!important}#ask{transform:translate(-50%,0)!important}}
+
 </style>
 </head>
 <body>
@@ -256,7 +256,7 @@ const RK=['Iron','Bronze','Silver','Gold','Plat','Emerald','Diamond','Star'],RC=
 const SAY=[[42,'l','koji','IV BEEN AUTOFILL SUPP THE LAST 4 GAMES'],[72,'r','vincent','every game is winnable ^_^'],[145,'r','josh','this might be my season'],[172,'l','isaiah','elo inflation at its peak'],[240,'l','gabe','im larping so hard'],[270,'r','kenneth','WE RIDE'],[342,'r','alex','every name above me is temporary'],[372,'l','spaniard','I am not the impediment to 5s'],[442,'l','john','U cant teach grit'],[472,'r','evan','dont do it dude'],[545,'r','jasmine','You guys are too funny'],[572,'l','grimmjow','I think I deleted league'],[645,'l','biggie','nah calc is easy. just had to brush up on precalc'],[672,'r','vincent','(I can)']];
 const m=p=>(p*10).toLocaleString('en-US')+' m'; // 1 point = 10 m, same as Krillion
 const TIME=25,PX=14,MAX=760,$=i=>document.getElementById(i);
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const calm=false;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('gbas-'+k));localStorage.setItem('gbas-'+k,JSON.stringify(v))}catch(e){return null}};
 
